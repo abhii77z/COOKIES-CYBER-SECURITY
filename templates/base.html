@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Cookie Security Console{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="font-inter">
+    <div class="app-layout">
+        {% if session.get('user_id') %}
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <span class="icon">🛡️</span>
+                <span class="text">{% if session.role == 'admin' %}Admin Panel{% else %}Security Console{% endif
+                    %}</span>
+            </div>
+            <ul class="sidebar-nav">
+                {% if session.role == 'admin' %}
+                <li><a href="{{ url_for('admin_dashboard') }}"
+                        class="{% if request.endpoint == 'admin_dashboard' %}active{% endif %}"><i
+                            class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="{{ url_for('admin_audit_reports') }}"
+                        class="{% if request.endpoint == 'admin_audit_reports' %}active{% endif %}"><i
+                            class="fas fa-file-contract"></i> Audit Reports</a></li>
+                <li><a href="{{ url_for('admin_domain_summary') }}"
+                        class="{% if request.endpoint == 'admin_domain_summary' %}active{% endif %}"><i
+                            class="fas fa-chart-pie"></i> URL Summary Reports</a></li>
+                <li><a href="{{ url_for('admin_policies') }}"
+                        class="{% if request.endpoint == 'admin_policies' %}active{% endif %}"><i
+                            class="fas fa-shield-alt"></i> Security Policies</a></li>
+                <li><a href="{{ url_for('admin_user_management') }}"
+                        class="{% if request.endpoint == 'admin_user_management' %}active{% endif %}"><i
+                            class="fas fa-users-cog"></i> User Management</a></li>
+                {% else %}
+                <li><a href="{{ url_for('user_dashboard') }}"
+                        class="{% if request.endpoint == 'user_dashboard' %}active{% endif %}"><i
+                            class="fas fa-home"></i> Overview</a></li>
+                <li><a href="{{ url_for('user_history') }}"
+                        class="{% if request.endpoint == 'user_history' %}active{% endif %}"><i
+                            class="fas fa-history"></i> Security History</a></li>
+                {% endif %}
+            </ul>
+        </aside>
+        {% endif %}
+
+        <main class="main-content">
+            <nav class="navbar">
+                <div class="container-fluid">
+                    <a href="/" class="brand">
+                        <span class="icon">🍪</span>
+                        <span class="text">Cookie Enforcer</span>
+                    </a>
+                    <div class="nav-links">
+                        {% if session.get('user_id') %}
+                        <span class="user-info">Welcome, <strong>{{ session.username }}</strong></span>
+                        <a href="{{ url_for('logout') }}" class="btn-logout">Logout</a>
+                        {% else %}
+                        <a href="{{ url_for('login') }}">Login</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </nav>
+
+            <div class="content-body">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+                {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2026 Cybersecurity Cookie Flag Enforcer System</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <!-- Forensic Sync Context -->
+    {% if session.get('user_id') %}
+    <div id="forensic-meta" data-uid="{{ session.user_id }}" data-uname="{{ session.username }}" style="display:none;">
+    </div>
+    <script>
+        (function () {
+            const meta = document.getElementById('forensic-meta');
+            if (meta) {
+                window.postMessage({
+                    type: 'COOKIE_ENFORCER_SYNC',
+                    userId: meta.getAttribute('data-uid'),
+                    username: meta.getAttribute('data-uname')
+                }, '*');
+            }
+        })();
+    </script>
+    {% endif %}
+</body>
+
+</html>

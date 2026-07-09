@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Cookie Security{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>Admin Control Center</h1>
+    <p>Monitor global vulnerability trends and system activities.</p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon red"><i class="fas fa-bug"></i></div>
+        <div class="stat-val">{{ stats.total_vulns }}</div>
+        <div class="stat-label">Total Vulnerabilities</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon orange"><i class="fas fa-exclamation-triangle"></i></div>
+        <div class="stat-val">{{ stats.high_severity }}</div>
+        <div class="stat-label">High Severity Cases</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon blue"><i class="fas fa-users"></i></div>
+        <div class="stat-val">{{ stats.users_count }}</div>
+        <div class="stat-label">Monitored Users</div>
+    </div>
+    <!-- New Premium Cards -->
+    <div class="stat-card">
+        <div class="stat-icon {% if stats.enforcement_on %}green{% else %}red{% endif %}"><i
+                class="fas fa-shield-alt"></i></div>
+        <div class="stat-val">{% if stats.enforcement_on %}ON{% else %}OFF{% endif %}</div>
+        <div class="stat-label">Enforcement Status</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon yellow"><i class="fas fa-scroll"></i></div>
+        <div class="stat-val">{{ stats.active_policies }}</div>
+        <div class="stat-label">Active Policies</div>
+    </div>
+</div>
+
+<div class="dashboard-grid three-col">
+    <!-- Latest Violations -->
+    <section class="card glass">
+        <h3><i class="fas fa-list"></i> Latest Violations</h3>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Domain</th>
+                        <th>Cookie</th>
+                        <th>Severity</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for vuln in vulns %}
+                    <tr>
+                        <td>{{ vuln.domain }}</td>
+                        <td><code>{{ vuln.cookie_name }}</code></td>
+                        <td><span class="badge {{ vuln.severity.lower() }}">{{ vuln.severity }}</span></td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3" class="text-center">No recent violations.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="mt-15 text-center">
+            <a href="{{ url_for('admin_audit_reports') }}" class="btn-secondary small">View Full Audit Report</a>
+        </div>
+    </section>
+
+    <!-- Activity Logs -->
+    <section class="card glass">
+        <h3><i class="fas fa-history"></i> System Logs</h3>
+        <div class="table-responsive">
+            <table class="log-table">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Action</th>
+                        <th>Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                    <tr>
+                        <td><strong>{{ log.username or 'System' }}</strong></td>
+                        <td class="text-bold">{{ log.action }}</td>
+                        <td>{{ log.timestamp.strftime('%H:%M') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- System Actions & Tips -->
+    <aside class="actions-column">
+        <div class="card glass mb-20">
+            <h3><i class="fas fa-cogs"></i> System Actions</h3>
+            <button class="btn-action btn-primary mb-15">Run Global Scan</button>
+            <a href="{{ url_for('admin_audit_reports') }}" class="btn-action btn-secondary"><i
+                    class="fas fa-file-alt"></i> Generate Report</a>
+        </div>
+
+        <div class="card glass tip-container">
+            <div class="tip-header">
+                <span class="tip-icon">💡</span>
+                <span>Security Insight</span>
+            </div>
+            <div class="tip-content">
+                Setting <strong>SameSite: Strict</strong> prevents CSRF attacks by ensuring cookies are only sent for
+                top-level navigation.
+            </div>
+        </div>
+    </aside>
+</div>
+{% endblock %}

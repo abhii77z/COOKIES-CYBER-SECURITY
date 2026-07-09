@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cookie Security Console</title>
+    <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <span class="icon">🍪</span>
+                <h1>Cookie Enforcer</h1>
+            </div>
+            <p class="subtitle">Secure Flag Enforcer & Console</p>
+        </header>
+
+        <main>
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
+                <button class="tab-btn" data-tab="policies">Policies</button>
+                <button class="tab-btn" data-tab="about">About</button>
+            </div>
+
+            <section id="dashboard" class="tab-content active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span id="total-cookies">0</span>
+                        <label>Total</label>
+                    </div>
+                    <div class="stat-card secure">
+                        <span id="secure-cookies">0</span>
+                        <label>Secure</label>
+                    </div>
+                    <div class="stat-card insecure">
+                        <span id="insecure-cookies">0</span>
+                        <label>Insecure</label>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <button id="scan-btn" class="primary-btn">🔍 Rescan Current Site</button>
+                    <button id="export-btn" class="secondary-btn">📄 Export Report</button>
+                </div>
+
+                <div class="scan-info">
+                    Scanning: <span id="current-domain">None</span>
+                </div>
+
+                <div id="cookie-list" class="cookie-list">
+                    <!-- Cookies will be injected here -->
+                    <div class="empty-state">No cookies scanned yet. Click scan to begin.</div>
+                </div>
+            </section>
+
+            <section id="policies" class="tab-content">
+                <h2>Security Policies</h2>
+                <div class="policy-item">
+                    <div class="policy-info">
+                        <strong>Enforce Secure Flag</strong>
+                        <p>Flag cookies without the Secure attribute.</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="policy-secure" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="policy-item">
+                    <div class="policy-info">
+                        <strong>Enforce HttpOnly Flag</strong>
+                        <p>Flag cookies accessible via JavaScript.</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="policy-httponly" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="policy-item">
+                    <div class="policy-info">
+                        <strong>Enforce SameSite</strong>
+                        <p>Flag cookies without proper SameSite attribute.</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="policy-samesite" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="policy-item">
+                    <div class="policy-info">
+                        <strong>Preferred SameSite</strong>
+                    </div>
+                    <select id="policy-samesite-value">
+                        <option value="Strict">Strict (Recommended)</option>
+                        <option value="Lax">Lax</option>
+                        <option value="None">None</option>
+                    </select>
+                </div>
+                <button id="save-policies" class="primary-btn">Save Policies</button>
+            </section>
+
+            <section id="about" class="tab-content">
+                <h2>Forensic Readiness</h2>
+                <p>This extension is designed for developers and security professionals to audit web application cookies for security best practices.</p>
+                <div class="vuln-box">
+                    <h3>Common Vulnerabilities:</h3>
+                    <ul>
+                        <li><strong>Session Hijacking:</strong> Prevented by <code>Secure</code> flag (HTTPS only).</li>
+                        <li><strong>XSS cookie theft:</strong> Prevented by <code>HttpOnly</code> flag.</li>
+                        <li><strong>CSRF:</strong> Mitigated by <code>SameSite</code> attribute.</li>
+                    </ul>
+                </div>
+                <p class="version">Version 1.0.0 | Cybersecurity Focused</p>
+            </section>
+        </main>
+
+        <footer>
+            <p>&copy; 2026 Insecure Cookie Flag Enforcer</p>
+        </footer>
+    </div>
+    <script src="popup.js"></script>
+</body>
+</html>

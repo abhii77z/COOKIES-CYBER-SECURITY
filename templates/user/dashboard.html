@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}User Dashboard - Compliance Monitoring{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>Compliance Dashboard</h1>
+    <p>Monitor your active session security and cookie compliance status.</p>
+</div>
+
+<div class="card glass mb-20">
+    <h3><i class="fas fa-search"></i> Manual URL Audit</h3>
+    <p class="text-muted smaller">Enter a URL to request a deep forensic scan for insecure cookie flags.</p>
+    <form action="{{ url_for('request_scan') }}" method="POST" class="mt-15">
+        <div class="input-group" style="display: flex; gap: 10px;">
+            <input type="url" name="url" placeholder="https://example.com" required
+                style="flex: 1; padding: 12px; border-radius: 8px; border: 1px solid var(--border);">
+            <button type="submit" class="btn-primary">Request Scan</button>
+        </div>
+    </form>
+</div>
+
+<div class="compliance-status card glass mb-20 text-center">
+    {% set insecure_count = vulns|length %}
+    <div class="big-status-icon {% if insecure_count > 0 %}red{% else %}green{% endif %}">
+        <i class="fas {% if insecure_count > 0 %}fa-shield-virus{% else %}fa-check-shield{% endif %}"></i>
+    </div>
+    <h2>Status: {% if insecure_count > 0 %}Action Required{% else %}Compliant{% endif %}</h2>
+    <p>We found <strong>{{ insecure_count }}</strong> security flag issues in your recent browsing sessions.</p>
+</div>
+
+<div class="dashboard-grid">
+    <!-- Active Policies -->
+    <section class="card glass">
+        <h3><i class="fas fa-file-contract"></i> Assigned Security Policies</h3>
+        <p class="text-muted smaller mb-15">The following rules are enforced by your administrator:</p>
+        <ul class="policy-list">
+            {% for policy in policies %}
+            <li class="{% if policy.enforce_secure %}active{% endif %}">
+                <i class="fas fa-check-circle"></i> HTTPS Only (Secure Flag)
+            </li>
+            <li class="{% if policy.enforce_httponly %}active{% endif %}">
+                <i class="fas fa-check-circle"></i> XSS Protection (HttpOnly)
+            </li>
+            <li class="{% if policy.enforce_samesite %}active{% endif %}">
+                <i class="fas fa-check-circle"></i> CSRF Mitigation (SameSite: {{ policy.preferred_samesite }})
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <!-- User Vulnerabilities -->
+    <section class="card glass">
+        <h3><i class="fas fa-fingerprint"></i> Detected Issues</h3>
+        <div class="vuln-items">
+            {% for vuln in vulns %}
+            <div class="vuln-item">
+                <div class="vuln-meta">
+                    <span class="badge {{ vuln.severity.lower() }}">{{ vuln.severity }}</span>
+                    <strong>{{ vuln.domain }}</strong>
+                </div>
+                <code>{{ vuln.cookie_name }}</code>
+                <p class="issues-list">{{ vuln.issues }}</p>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-check-circle"></i>
+                <p>Everything looks secure! No violations found.</p>
+            </div>
+            {% endfor %}
+        </div>
+        {% if vulns|length > 0 %}
+        <div class="mt-15 text-center">
+            <a href="{{ url_for('user_history') }}" class="btn-secondary small">View Full Security History</a>
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

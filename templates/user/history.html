@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Security History - Cookie Security{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>Your Security History</h1>
+    <p>View a chronological record of all detected vulnerabilities during your browsing sessions.</p>
+</div>
+
+<div class="card glass">
+    <div class="table-responsive">
+        <table class="report-table">
+            <thead>
+                <tr>
+                    <th>Domain</th>
+                    <th>Insecure Cookie</th>
+                    <th>Detected Issues</th>
+                    <th>Priority</th>
+                    <th>Detection Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for vuln in vulns %}
+                <tr>
+                    <td><strong>{{ vuln.domain }}</strong></td>
+                    <td><code>{{ vuln.cookie_name }}</code></td>
+                    <td><span class="text-danger small">{{ vuln.issues }}</span></td>
+                    <td><span class="badge {{ vuln.severity.lower() }}">{{ vuln.severity }}</span></td>
+                    <td>{{ vuln.detected_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center">No security incidents recorded in your history.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Audit Reports - Cookie Security{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>Security Audit Reports</h1>
+    <p>Comprehensive forensic records of detected cookie vulnerabilities.</p>
+</div>
+
+<div class="card glass">
+    <div class="table-responsive">
+        <table class="report-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Target User</th>
+                    <th>Target Domain</th>
+                    <th>Cookie Name</th>
+                    <th>Missing Flags</th>
+                    <th>Risk Priority</th>
+                    <th>Detection Timestamp</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for vuln in vulns %}
+                <tr>
+                    <td><code>#{{ vuln.id }}</code></td>
+                    <td><strong>{{ vuln.username or 'Service' }}</strong></td>
+                    <td>{{ vuln.domain }}</td>
+                    <td><code>{{ vuln.cookie_name }}</code></td>
+                    <td><span class="text-danger small">{{ vuln.issues }}</span></td>
+                    <td><span class="badge {{ vuln.severity.lower() }}">{{ vuln.severity }}</span></td>
+                    <td>{{ vuln.detected_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center">No forensic records found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

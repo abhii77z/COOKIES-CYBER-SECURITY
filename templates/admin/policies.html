@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Security Policies - Cookie Security{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>Security Policies</h1>
+    <p>Define and enforce global cookie flag standards across all clients.</p>
+</div>
+
+<!-- Current Policy Status Table -->
+<div class="card glass mb-20">
+    <h3><i class="fas fa-table"></i> Current Active Policies</h3>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Policy Name</th>
+                    <th>Secure</th>
+                    <th>HttpOnly</th>
+                    <th>SameSite</th>
+                    <th>SameSite Value</th>
+                    <th>Status</th>
+                    <th>Last Updated</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for policy in policies %}
+                <tr>
+                    <td><strong>{{ policy.name }}</strong></td>
+                    <td>
+                        <span class="badge {% if policy.enforce_secure %}green{% else %}red{% endif %}">
+                            {{ 'Enabled' if policy.enforce_secure else 'Disabled' }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge {% if policy.enforce_httponly %}green{% else %}red{% endif %}">
+                            {{ 'Enabled' if policy.enforce_httponly else 'Disabled' }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge {% if policy.enforce_samesite %}green{% else %}red{% endif %}">
+                            {{ 'Enabled' if policy.enforce_samesite else 'Disabled' }}
+                        </span>
+                    </td>
+                    <td><code>{{ policy.preferred_samesite }}</code></td>
+                    <td>
+                        <span class="badge {% if policy.is_active %}blue{% else %}low{% endif %}">
+                            {{ 'Active' if policy.is_active else 'Inactive' }}
+                        </span>
+                    </td>
+                    <td>{{ policy.updated_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Configuration Form -->
+<div class="card glass max-w-2xl">
+    <h3><i class="fas fa-cog"></i> Update Policy Settings</h3>
+    {% for policy in policies %}
+    <form action="{{ url_for('update_policy') }}" method="POST" class="policy-form">
+        <input type="hidden" name="id" value="{{ policy.id }}">
+
+        <div class="policy-item-box">
+            <div class="policy-info">
+                <strong>Mandatory Secure Flag</strong>
+                <p>Enforce cookies to be sent only over HTTPS.</p>
+            </div>
+            <label class="switch-container">
+                <input type="checkbox" name="enforce_secure" {% if policy.enforce_secure %}checked{% endif %}>
+                <span class="slider round"></span>
+            </label>
+        </div>
+
+        <div class="policy-item-box">
+            <div class="policy-info">
+                <strong>Mandatory HttpOnly Flag</strong>
+                <p>Prevent JavaScript access to cookies to mitigate XSS.</p>
+            </div>
+            <label class="switch-container">
+                <input type="checkbox" name="enforce_httponly" {% if policy.enforce_httponly %}checked{% endif %}>
+                <span class="slider round"></span>
+            </label>
+        </div>
+
+        <div class="policy-item-box">
+            <div class="policy-info">
+                <strong>Mandatory SameSite Attribute</strong>
+                <p>Protect against CSRF attacks by restricting cross-site cookie usage.</p>
+            </div>
+            <label class="switch-container">
+                <input type="checkbox" name="enforce_samesite" {% if policy.enforce_samesite %}checked{% endif %}>
+                <span class="slider round"></span>
+            </label>
+        </div>
+
+        <div class="form-group mt-20">
+            <label>Preferred SameSite Value</label>
+            <select name="preferred_samesite" class="form-control">
+                <option value="Strict" {% if policy.preferred_samesite=='Strict' %}selected{% endif %}>Strict
+                    (Recommend)</option>
+                <option value="Lax" {% if policy.preferred_samesite=='Lax' %}selected{% endif %}>Lax</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn-primary w-full mt-25">Apply Global Policy Changes</button>
+    </form>
+    {% endfor %}
+</div>
+
+<style>
+    .max-w-2xl {
+        max-width: 700px;
+        margin: 0 auto;
+    }
+
+    .policy-item-box {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .policy-info strong {
+        display: block;
+        margin-bottom: 2px;
+    }
+
+    .policy-info p {
+        margin: 0;
+        font-size: 0.8rem;
+        color: var(--text-muted);
+    }
+
+    .mt-25 {
+        margin-top: 25px;
+    }
+</style>
+{% endblock %}

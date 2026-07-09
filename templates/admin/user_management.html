@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}User Management - Cookie Security{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>User Management</h1>
+    <p>Manage access control and monitor user registration status.</p>
+</div>
+
+<div class="card glass">
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Joined Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>#{{ user.id }}</td>
+                    <td><strong>{{ user.username }}</strong></td>
+                    <td><span class="badge {% if user.role == 'admin' %}high{% else %}low{% endif %}">{{ user.role
+                            }}</span></td>
+                    <td>{{ user.created_at.strftime('%Y-%m-%d') }}</td>
+                    <td>
+                        <button class="btn-secondary small">Edit</button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

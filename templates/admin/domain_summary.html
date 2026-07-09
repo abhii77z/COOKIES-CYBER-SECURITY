@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}URL Security Summary - Cookie Security{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>Domain-Wise Security Summary</h1>
+    <p>Aggregated report of vulnerabilities grouped by target URL / Domain.</p>
+</div>
+
+<div class="card glass">
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Target Domain</th>
+                    <th>Total Issues Detected</th>
+                    <th>High Risk Violations</th>
+                    <th>Risk Level</th>
+                    <th>Last Audited</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in summary %}
+                <tr>
+                    <td><strong>{{ item.domain }}</strong></td>
+                    <td><span class="badge blue">{{ item.total_issues }}</span></td>
+                    <td><span class="badge orange">{{ item.high_risk }}</span></td>
+                    <td>
+                        {% if item.high_risk > 0 %}
+                        <span class="badge high">CRITICAL</span>
+                        {% elif item.total_issues > 5 %}
+                        <span class="badge medium">ELEVATED</span>
+                        {% else %}
+                        <span class="badge low">MONITORED</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ item.last_audit.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>
+                        <a href="{{ url_for('admin_audit_reports') }}?domain={{ item.domain }}"
+                            class="btn-secondary small">View Details</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center">No domain summary data available.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
